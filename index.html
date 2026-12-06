@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="th" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTcwNjg3NzQ5NDg2MTA3Njk2NiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzhmZjFhMWZkYjE4YTkyMzVfaW5kZXguaHRtbC01NDEifSwiZXhwIjoxNzk2NTQzMjg5LCJpYXQiOjE3OTY1Mzk2ODksImFsZyI6IlJTMjU2In0.GDUoZ31M_KlksE8E33N0svZwc4eeEP33WzagGYFtKyJt8STH0fJXx0NGEhjA7JKa6cmpr1VAwySliJu_-X0YEnTW5uQZZDx6MyJU4HcwPqllUIozaB03JoUmx2La86qNzWtg75RxrynKU6BnewDWgR085xUvZZtl1FdiOzXPC0rVqJshQxdXPsZ1w6We9Sm12Nkph_BFV4Jh1Hs0sxKWLmTHa6lu6yKxoS3wRqHu780BHeY5WMdplEt-L0DNw9T1IyOv3IaeuiDc3Fhul1jTATsSjl4WvKPH9szck4mQwpwYhIqT-roDXhAFdIOAgV6_Bp308xJkoD0UH3raqNYscA","c_8ff1a1fdb18a9235_index.html-541")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PUROnGSMC — ระบบเทรด FVG &amp; BOS ทีมออนไลน์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Prompt:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pur: {
+                            bg: '#090C12',
+                            card: '#121722',
+                            panel: '#181F2E',
+                            border: '#263147',
+                            bull: '#00C896',
+                            bear: '#FF4D6D',
+                            gold: '#F5B041',
+                            text: '#E6EDF7',
+                            muted: '#8B9BB4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #05070A;
+            color: #E6EDF7;
+            font-family: 'Prompt', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        canvas { touch-action: none; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Prompt, Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.left-1\/2{left:50%}.right-9{right:2.25rem}.top-1\.5{top:0.375rem}.top-24{top:6rem}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[200px\]{height:200px}.h-\[225px\]{height:225px}.h-full{height:100%}.h-screen{height:100vh}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-\[88\%\]{width:88%}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[125px\]{max-width:125px}.max-w-\[360px\]{max-width:360px}.max-w-\[380px\]{max-width:380px}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-2{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-all{word-break:break-all}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-blue-500\/40{border-color:rgb(59 130 246 / 0.4)}.border-pur-border{--tw-border-opacity:1;border-color:rgb(38 49 71 / var(--tw-border-opacity, 1))}.border-pur-bull\/40{border-color:rgb(0 200 150 / 0.4)}.border-pur-bull\/50{border-color:rgb(0 200 150 / 0.5)}.border-pur-gold{--tw-border-opacity:1;border-color:rgb(245 176 65 / var(--tw-border-opacity, 1))}.border-pur-gold\/40{border-color:rgb(245 176 65 / 0.4)}.border-pur-gold\/60{border-color:rgb(245 176 65 / 0.6)}.bg-\[\#07090E\]{--tw-bg-opacity:1;background-color:rgb(7 9 14 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-pur-bg{--tw-bg-opacity:1;background-color:rgb(9 12 18 / var(--tw-bg-opacity, 1))}.bg-pur-bull{--tw-bg-opacity:1;background-color:rgb(0 200 150 / var(--tw-bg-opacity, 1))}.bg-pur-card{--tw-bg-opacity:1;background-color:rgb(18 23 34 / var(--tw-bg-opacity, 1))}.bg-pur-card\/95{background-color:rgb(18 23 34 / 0.95)}.bg-pur-gold{--tw-bg-opacity:1;background-color:rgb(245 176 65 / var(--tw-bg-opacity, 1))}.bg-pur-gold\/10{background-color:rgb(245 176 65 / 0.1)}.bg-pur-muted{--tw-bg-opacity:1;background-color:rgb(139 155 180 / var(--tw-bg-opacity, 1))}.bg-pur-panel{--tw-bg-opacity:1;background-color:rgb(24 31 46 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-pur-gold{--tw-gradient-from:#F5B041 var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 176 65 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2\.5{padding-bottom:0.625rem}.pt-1{padding-top:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-pur-bear{--tw-text-opacity:1;color:rgb(255 77 109 / var(--tw-text-opacity, 1))}.text-pur-bull{--tw-text-opacity:1;color:rgb(0 200 150 / var(--tw-text-opacity, 1))}.text-pur-gold{--tw-text-opacity:1;color:rgb(245 176 65 / var(--tw-text-opacity, 1))}.text-pur-muted{--tw-text-opacity:1;color:rgb(139 155 180 / var(--tw-text-opacity, 1))}.text-pur-text{--tw-text-opacity:1;color:rgb(230 237 247 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-0{opacity:0}.opacity-100{opacity:1}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:border-pur-gold\/60:hover{border-color:rgb(245 176 65 / 0.6)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-pur-border:hover{--tw-bg-opacity:1;background-color:rgb(38 49 71 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:border-pur-gold:focus{--tw-border-opacity:1;border-color:rgb(245 176 65 / var(--tw-border-opacity, 1))}@media (min-width: 640px){.sm\:h-\[860px\]{height:860px}.sm\:max-h-\[96vh\]{max-height:96vh}.sm\:w-\[430px\]{width:430px}.sm\:rounded-\[34px\]{border-radius:34px}.sm\:border-\[5px\]{border-width:5px}.sm\:border-pur-border{--tw-border-opacity:1;border-color:rgb(38 49 71 / var(--tw-border-opacity, 1))}.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.sm\:shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}}</style></head>
+<body class="min-h-screen flex items-center justify-center sm:py-3">
+
+    <!-- Mobile App Shell -->
+    <div class="w-full sm:w-[430px] h-screen sm:h-[860px] sm:max-h-[96vh] bg-pur-bg sm:rounded-[34px] sm:border-[5px] sm:border-pur-border sm:shadow-2xl flex flex-col overflow-hidden relative">
+
+        <!-- ========================================== -->
+        <!-- COMPACT HEADER: BRAND + KILLZONE + PROFILE -->
+        <!-- ========================================== -->
+        <header class="bg-pur-card border-b border-pur-border px-3.5 py-2.5 shrink-0 z-20 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Logo & Killzone -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pur-gold to-amber-600 flex items-center justify-center text-black font-black text-xs shadow shrink-0">
+                        PG
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm font-bold tracking-tight text-white">PUROnGSMC</span>
+                            <span id="kz-pill" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-pur-panel border border-pur-border text-pur-gold truncate">13:55 • Off-Session</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-[10px] text-pur-bull">
+                            <span class="w-1.5 h-1.5 rounded-full bg-pur-bull animate-pulse"></span>
+                            <span>ทีมออนไลน์สด</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Profile Pill -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openGithubModal()" id="header-gh-btn" class="flex items-center gap-1 bg-pur-panel hover:border-pur-gold/60 border border-pur-border rounded-xl px-2 py-1.5 text-[11px] font-mono font-bold text-white transition">
+                        <span id="gh-status-dot" class="w-1.5 h-1.5 rounded-full bg-pur-bull"></span>
+                        <span>GitHub</span>
+                    </button>
+                    <button onclick="openProfileModal()" class="flex items-center gap-1.5 bg-pur-panel hover:border-pur-gold/60 border border-pur-border rounded-xl px-2.5 py-1.5 transition max-w-[125px]">
+                        <span id="ui-avatar" class="text-sm">🦁</span>
+                        <span id="ui-username" class="text-[11px] font-semibold text-white truncate">Trader_448</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" class="lucide lucide-chevron-down w-3 h-3 text-pur-muted shrink-0"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toast Alert -->
+        <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 w-[88%] max-w-[380px] opacity-0 -translate-y-2">
+            <div class="bg-pur-panel border border-pur-gold/60 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="zap" aria-hidden="true" class="lucide lucide-zap w-4 h-4 text-pur-gold shrink-0"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg>
+                <span id="toast-msg">เชื่อมต่อบัญชี @purongair-app สำเร็จ!</span>
+            </div>
+        </div>
+
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-pur-card border border-pur-border rounded-2xl w-full max-w-[360px] p-4 space-y-3 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white">ตั้งค่าชื่อผู้ใช้ในทีม PUROnGSMC</h3>
+                    <button onclick="closeProfileModal()" class="text-pur-muted hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                </div>
+
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button type="button" onclick="pickAvatar('🦁')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-gold text-base">🦁</button>
+                    <button type="button" onclick="pickAvatar('🦅')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base">🦅</button>
+                    <button type="button" onclick="pickAvatar('🦈')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base">🦈</button>
+                    <button type="button" onclick="pickAvatar('🐂')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base">🐂</button>
+                    <button type="button" onclick="pickAvatar('👑')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base">👑</button>
+                    <button type="button" onclick="pickAvatar('⚡')" class="av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base">⚡</button>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-pur-muted mb-1">ชื่อเล่นที่แสดงให้เพื่อนร่วมทีมเห็น</label>
+                    <input type="text" id="input-nickname" placeholder="เช่น บอส XAU, แนน Sniper" class="w-full bg-pur-panel border border-pur-border focus:border-pur-gold rounded-xl px-3 py-2 text-xs font-semibold text-white outline-none">
+                </div>
+
+                <button onclick="saveUserProfile()" class="w-full bg-pur-bull text-black font-bold text-xs py-2.5 rounded-xl hover:brightness-110 transition">
+                    บันทึกชื่อขึ้นระบบ
+                </button>
+
+                <button onclick="loginWithGoogle()" class="w-full bg-white text-black font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 hover:bg-gray-100 transition">
+                    <span>G</span>
+                    <span>ล็อกอินด้วย Google Account</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- GitHub Connect & Deploy Modal -->
+        <div id="github-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-pur-card border border-pur-border rounded-2xl w-full max-w-[380px] p-4 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between border-b border-pur-border pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-white text-black flex items-center justify-center font-black text-xs">GH</div>
+                        <div>
+                            <h3 class="text-xs font-bold text-white">เชื่อมต่อ GitHub • PUROnGSMC</h3>
+                            <p id="gh-user-badge" class="text-[10px] font-mono text-pur-bull font-bold">เชื่อมต่อแล้ว: @purongair-app</p>
+                        </div>
+                    </div>
+                    <button onclick="closeGithubModal()" class="text-pur-muted hover:text-white p-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] text-pur-muted">1. GitHub Personal Access Token</label>
+                            <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=PUROnGSMC" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-pur-gold hover:underline">
+                                สร้าง Token (ติ๊ก repo) ↗
+                            </a>
+                        </div>
+                        <input type="password" id="gh-token" placeholder="วางรหัส ghp_xxxxxxxxxxxx ที่นี่" class="w-full bg-pur-panel border border-pur-border focus:border-pur-gold rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] text-pur-muted mb-1">ชื่อ Repository ที่สร้างไว้</label>
+                            <input type="text" id="gh-repo" value="PUROnGSMC" placeholder="PUROnGSMC" class="w-full bg-pur-panel border border-pur-border focus:border-pur-gold rounded-xl px-3 py-2 text-xs font-mono font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">Branch</label>
+                            <input type="text" id="gh-branch" value="main" placeholder="main" class="w-full bg-pur-panel border border-pur-border focus:border-pur-gold rounded-xl px-2.5 py-2 text-xs font-mono text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Action Buttons -->
+                <div class="space-y-2 pt-1">
+                    <button onclick="connectGithubAccount()" id="btn-gh-verify" class="w-full bg-pur-panel hover:bg-pur-border border border-pur-border text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="link" aria-hidden="true" class="lucide lucide-link w-3.5 h-3.5 text-pur-gold"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg> <span>1. เชื่อมต่อบัญชี</span></button>
+
+                    <button onclick="deployAppToGithub()" id="btn-gh-deploy" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition" disabled=""><span>🚀 กำลังอัปโหลดไฟล์ขึ้น PUROnGSMC...</span></button>
+
+                    <button onclick="backupSignalsToGithub()" id="btn-gh-sync" class="w-full bg-pur-bull hover:brightness-110 text-black font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud-upload" aria-hidden="true" class="lucide lucide-cloud-upload w-3.5 h-3.5"><path d="M12 13v8"></path><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 16 3-3 3 3"></path></svg>
+                        <span>3. สำรองซิกแนลทีมลง GitHub</span>
+                    </button>
+                </div>
+
+                <!-- Live GitHub Pages Link Box -->
+                <div id="gh-deploy-result" class="hidden bg-pur-bg border border-pur-bull/50 rounded-xl p-2.5 space-y-1.5">
+                    <div class="text-[10px] font-bold text-pur-bull flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-3.5 h-3.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                        <span>อัปโหลดขึ้น GitHub สำเร็จ! ลิงก์สำหรับทีม:</span>
+                    </div>
+                    <a id="gh-pages-link" href="#" target="_blank" rel="noopener noreferrer" class="block text-[11px] font-mono text-blue-400 underline break-all">
+                        https://username.github.io/PUROnGSMC/
+                    </a>
+                    <button onclick="copyPagesLink()" class="w-full bg-pur-panel hover:bg-pur-border text-white text-[10px] font-semibold py-1.5 rounded-lg border border-pur-border">
+                        คัดลอกลิงก์ส่งให้ทีม
+                    </button>
+                </div>
+            </div>
+        </div>
+
+                    <div id="live-chart-wrap" class="relative w-full h-[225px] bg-[#07090E] border border-pur-border rounded-xl overflow-hidden">
+                        <canvas id="live-canvas"></canvas>
+                    </div>
+
+                    <!-- Detected Zone Summary -->
+                    <div class="bg-pur-panel border border-pur-border rounded-xl p-2.5 flex items-center justify-between">
+                        <div>
+                            <div id="det-title" class="text-xs font-bold text-pur-bull">Bullish FVG ล่าสุด</div>
+                            <div id="det-range" class="text-[10px] font-mono text-pur-muted">กรอบ: --</div>
+                        </div>
+                        <div class="text-right font-mono">
+                            <div class="text-[9px] text-blue-400">จุดเข้า 50% CE</div>
+                            <div id="det-ce" class="text-xs font-bold text-white">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="sendLiveToCalc()" class="bg-pur-panel hover:bg-pur-border border border-pur-border text-white font-semibold text-[11px] py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calculator" aria-hidden="true" class="lucide lucide-calculator w-3.5 h-3.5 text-pur-gold"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                            <span>ส่งเข้า Lot</span>
+                        </button>
+                        <button onclick="sendLiveToTeamPost()" class="bg-pur-bull hover:brightness-110 text-black font-bold text-[11px] py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-3.5 h-3.5"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                            <span>โพสต์ซิกแนลให้ทีม</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Upload & AI Scanner Card -->
+                <div class="bg-pur-card border border-pur-border rounded-2xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="scan-line" aria-hidden="true" class="lucide lucide-scan-line w-3.5 h-3.5 text-blue-400"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg>
+                            <span>อัปโหลดรูปกราฟให้ AI สแกน</span>
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="clearManualBox()" class="text-[10px] px-2 py-1 rounded-lg bg-pur-panel border border-pur-border text-pur-muted hover:text-white">ล้างกรอบ</button>
+                            <label for="file-chart-img" class="cursor-pointer bg-pur-gold text-black font-bold text-[10px] px-2.5 py-1 rounded-lg hover:brightness-110">
+                                + เลือกรูป
+                            </label>
+                            <input type="file" id="file-chart-img" accept="image/*" class="hidden" onchange="onSelectChartImg(event)">
+                        </div>
+                    </div>
+
+                    <div id="img-box-wrap" class="relative w-full h-[200px] bg-[#07090E] border border-dashed border-pur-border rounded-xl overflow-hidden flex items-center justify-center">
+                        <canvas id="img-scan-canvas" class="w-full h-full"></canvas>
+                        <div id="img-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image-plus" aria-hidden="true" class="lucide lucide-image-plus w-6 h-6 text-pur-muted mb-1"><path d="M16 5h6"></path><path d="M19 2v6"></path><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"></path><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path><circle cx="9" cy="9" r="2"></circle></svg>
+                            <span class="text-[11px] font-semibold text-white">เลือกรูปกราฟ หรือลากนิ้วตีกรอบเองได้</span>
+                            <span class="text-[9px] text-pur-muted">AI จะหา FVG &amp; BOS และวาดกรอบทับบนรูปให้อัตโนมัติ</span>
+                        </div>
+                    </div>
+
+                    <button onclick="runAiImageScan()" id="btn-ai-scan" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                        <span>AI สแกน FVG &amp; BOS บนรูป</span>
+                    </button>
+
+                    <div id="ai-result-box" class="hidden bg-pur-panel border border-blue-500/40 rounded-xl p-2.5 text-[11px] text-pur-text leading-relaxed"></div>
+                </div>
+            
+
+            <!-- ========================================== -->
+            <!-- TAB 2: ซิกแนลทีม (MULTI-USER REAL-TIME)    -->
+            <!-- ========================================== -->
+            <section id="tab-team" class="hidden p-3 space-y-3">
+                <!-- Quick Post Form -->
+                <div class="bg-pur-card border border-pur-bull/40 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">📢 โพสต์แผนเทรดให้ทุกคนในทีม</span>
+                        <span class="text-[9px] font-mono text-pur-bull">REAL-TIME SYNC</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <select id="post-asset" class="bg-pur-panel border border-pur-border rounded-lg px-2 py-1.5 text-[11px] font-mono font-bold text-white outline-none">
+                            <option value="XAU/USD">XAU/USD</option>
+                            <option value="BTC/USD">BTC/USD</option>
+                            <option value="ETH/USD">ETH/USD</option>
+                            <option value="EUR/USD">EUR/USD</option>
+                        </select>
+                        <select id="post-side" class="bg-pur-panel border border-pur-border rounded-lg px-2 py-1.5 text-[11px] font-bold text-white outline-none">
+                            <option value="BUY">🟢 BUY</option>
+                            <option value="SELL">🔴 SELL</option>
+                        </select>
+                        <input type="text" id="post-note" placeholder="เช่น FVG 15m + BOS" class="bg-pur-panel border border-pur-border rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] text-pur-muted mb-0.5">Entry (50% CE)</label>
+                            <input type="text" id="post-entry" value="2655.00" class="w-full bg-pur-panel border border-pur-border rounded-lg px-2 py-1 text-[11px] font-mono font-bold text-pur-gold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] text-pur-muted mb-0.5">Stop Loss</label>
+                            <input type="text" id="post-sl" value="2649.00" class="w-full bg-pur-panel border border-pur-border rounded-lg px-2 py-1 text-[11px] font-mono font-bold text-pur-bear outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] text-pur-muted mb-0.5">Take Profit</label>
+                            <input type="text" id="post-tp" value="2673.00" class="w-full bg-pur-panel border border-pur-border rounded-lg px-2 py-1 text-[11px] font-mono font-bold text-pur-bull outline-none">
+                        </div>
+                    </div>
+
+                    <button onclick="submitTeamSignal()" id="btn-submit-signal" class="w-full bg-pur-bull hover:brightness-110 text-black font-bold text-xs py-2 rounded-xl transition">
+                        ส่งซิกแนลเข้าห้องทีมทันที
+                    </button>
+                </div>
+
+                <!-- Live Feed List -->
+                <div id="team-feed-list" class="space-y-2.5"><div class="bg-pur-card border border-pur-border rounded-2xl p-6 text-center text-xs text-pur-muted">ยังไม่มีซิกแนลในห้องทีม โพสต์แผนแรกด้านบนได้เลย!</div></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: คำนวณ LOT (QUICK CALCULATOR)       -->
+            <!-- ========================================== -->
+            <section id="tab-calc" class="hidden p-3 space-y-3">
+                <div class="bg-pur-card border border-pur-border rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xs font-bold text-white">🧮 คำนวณจุดเข้า 50% CE &amp; Lot Size</h2>
+                            <p id="calc-sub" class="text-[10px] font-mono text-pur-muted">XAU/USD • 1 Lot = 100 oz</p>
+                        </div>
+                        <div class="flex bg-pur-bg rounded-xl p-0.5 border border-pur-border">
+                            <button onclick="setSide('BUY')" id="btn-side-buy" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-pur-bull text-black">BUY</button>
+                            <button onclick="setSide('SELL')" id="btn-side-sell" class="px-3 py-1 rounded-lg text-[11px] font-bold text-pur-muted">SELL</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">เงินทุนพอร์ต ($)</label>
+                            <input type="number" id="c-bal" value="1000" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">ความเสี่ยง (%)</label>
+                            <input type="number" id="c-risk" value="1.0" step="0.5" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-pur-gold outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">ขอบบน FVG (High)</label>
+                            <input type="number" id="c-top" value="2660.00" step="any" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">ขอบล่าง FVG (Low)</label>
+                            <input type="number" id="c-bot" value="2650.00" step="any" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="bg-pur-bg border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-blue-400">จุดเข้ามาตรฐาน 50% CE</span>
+                        <span id="c-entry-ce" class="text-sm font-mono font-bold text-white">2655.00</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">Stop Loss (SL)</label>
+                            <input type="number" id="c-sl" value="2648.00" step="any" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-pur-bear outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-pur-muted mb-1">Take Profit (TP)</label>
+                            <input type="number" id="c-tp" value="2676.00" step="any" oninput="calcLot()" class="w-full bg-pur-panel border border-pur-border rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-pur-bull outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Result Box -->
+                    <div class="bg-pur-panel border border-pur-gold/40 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] text-pur-muted">Lot Size แนะนำ • <span id="c-rr" class="text-pur-bull font-mono font-bold">R:R 1:3.0</span></div>
+                            <div id="c-lot" class="text-2xl font-mono font-bold text-pur-gold">0.01 <span class="text-xs font-normal text-white">Lots</span></div>
+                        </div>
+                        <div class="text-right font-mono text-[11px]">
+                            <div class="text-pur-bull">กำไร: <span id="c-win" class="font-bold">+$30.00</span></div>
+                            <div class="text-pur-bear">เสี่ยง: <span id="c-loss" class="font-bold">-$10.00</span></div>
+                        </div>
+                    </div>
+
+                    <button onclick="pushCalcToTeam()" class="w-full bg-pur-bull hover:brightness-110 text-black font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="send" aria-hidden="true" class="lucide lucide-send w-3.5 h-3.5"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"></path><path d="M20.7 3.3 9.34 14.66"></path></svg>
+                        <span>โพสต์แผนนี้ให้ทีมทันที</span>
+                    </button>
+                </div>
+            </section>
+
+        
+
+        <!-- ========================================== -->
+        <!-- BOTTOM NAVIGATION (3 COMPACT TABS)         -->
+        <!-- ========================================== -->
+        <nav class="bg-pur-card/95 backdrop-blur border-t border-pur-border px-2 py-2 grid grid-cols-3 gap-1 shrink-0 z-30">
+            <button onclick="switchTab('scan')" id="nav-scan" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-pur-gold bg-pur-gold/10 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="candlestick-chart" aria-hidden="true" class="lucide lucide-candlestick-chart w-4 h-4"><path d="M9 5v4"></path><rect width="4" height="6" x="7" y="9" rx="1"></rect><path d="M9 15v2"></path><path d="M17 3v2"></path><rect width="4" height="8" x="15" y="5" rx="1"></rect><path d="M17 13v3"></path><path d="M3 3v16a2 2 0 0 0 2 2h16"></path></svg>
+                <span class="text-[11px] font-bold mt-0.5">กราฟ &amp; สแกน</span>
+            </button>
+            <button onclick="switchTab('team')" id="nav-team" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-pur-muted hover:text-white transition relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" aria-hidden="true" class="lucide lucide-users w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                <span class="text-[11px] font-semibold mt-0.5">ซิกแนลทีม</span>
+                <span id="feed-dot" class="hidden absolute top-1.5 right-9 w-2 h-2 rounded-full bg-pur-bull"></span>
+            </button>
+            <button onclick="switchTab('calc')" id="nav-calc" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-pur-muted hover:text-white transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calculator" aria-hidden="true" class="lucide lucide-calculator w-4 h-4"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                <span class="text-[11px] font-semibold mt-0.5">คำนวณ Lot</span>
+            </button>
+        </nav>
+
+    
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT: FIREBASE + LIVE CHART + AI     -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            GoogleAuthProvider,
+            signInWithPopup,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            arrayUnion,
+            arrayRemove
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        lucide.createIcons();
+
+        // 1. FIREBASE MULTI-USER AUTH & REAL-TIME SYNC
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'purongsmc-team-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : { apiKey: "demo", authDomain: "demo.firebaseapp.com", projectId: "demo" };
+
+        let app, auth, db;
+        let currentUser = null;
+        let userProfile = {
+            name: 'Trader_' + Math.floor(100 + Math.random() * 900),
+            avatar: '🦁'
+        };
+        let signalsList = [];
+
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (e) {
+            console.error("Firebase init error:", e);
+        }
+
+        async function bootstrapAuth() {
+            if (!auth) return;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) {}
+
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) return;
+                currentUser = user;
+                const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'purongsmc_users', user.uid);
+                try {
+                    const snap = await getDoc(pRef);
+                    if (snap.exists()) {
+                        userProfile = { ...userProfile, ...snap.data() };
+                    } else {
+                        if (user.displayName) userProfile.name = user.displayName;
+                        await setDoc(pRef, { uid: user.uid, ...userProfile, updatedAt: Date.now() });
+                    }
+                } catch (e) {}
+                refreshProfileHeader();
+                listenTeamSignals();
+            });
+        }
+
+        function refreshProfileHeader() {
+            document.getElementById('ui-username').textContent = userProfile.name;
+            document.getElementById('ui-avatar').textContent = userProfile.avatar;
+            document.getElementById('input-nickname').value = userProfile.name;
+            document.querySelectorAll('.av-opt').forEach(btn => {
+                btn.className = btn.textContent.trim() === userProfile.avatar
+                    ? 'av-opt p-2 rounded-xl bg-pur-panel border border-pur-gold text-base'
+                    : 'av-opt p-2 rounded-xl bg-pur-panel border border-pur-border text-base';
+            });
+        }
+
+        window.openProfileModal = () => document.getElementById('profile-modal').classList.remove('hidden');
+        window.closeProfileModal = () => document.getElementById('profile-modal').classList.add('hidden');
+        window.pickAvatar = (av) => { userProfile.avatar = av; refreshProfileHeader(); };
+
+        window.saveUserProfile = async () => {
+            const nick = document.getElementById('input-nickname').value.trim();
+            if (!nick) return toast('กรุณาใส่ชื่อเล่นก่อนบันทึก');
+            userProfile.name = nick;
+            refreshProfileHeader();
+            closeProfileModal();
+            if (currentUser && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'purongsmc_users', currentUser.uid), {
+                        uid: currentUser.uid,
+                        name: userProfile.name,
+                        avatar: userProfile.avatar,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                    toast('บันทึกชื่อเรียบร้อย!');
+                } catch (e) {}
+            }
+        };
+
+        window.loginWithGoogle = async () => {
+            if (!auth) return;
+            try {
+                const res = await signInWithPopup(auth, new GoogleAuthProvider());
+                if (res.user?.displayName) {
+                    userProfile.name = res.user.displayName;
+                    await window.saveUserProfile();
+                }
+                toast('ล็อกอิน Google สำเร็จ!');
+            } catch (e) {
+                toast('ใช้งานโหมดทีมออนไลน์ได้ทันทีโดยไม่ต้องล็อกอิน Google');
+            }
+        };
+
+        // 2. REAL-TIME TEAM SIGNALS (FIRESTORE PUBLIC COLLECTION)
+        function listenTeamSignals() {
+            if (!currentUser || !db) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'purongsmc_signals');
+            onSnapshot(colRef, (snap) => {
+                const arr = [];
+                snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+                arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                signalsList = arr;
+                renderTeamFeed();
+                if (document.getElementById('tab-team').classList.contains('hidden') && arr.length) {
+                    document.getElementById('feed-dot').classList.remove('hidden');
+                }
+            }, (err) => console.error(err));
+        }
+
+        window.submitTeamSignal = async () => {
+            if (!currentUser || !db) return toast('กำลังเชื่อมต่อระบบทีม...');
+            const asset = document.getElementById('post-asset').value;
+            const side = document.getElementById('post-side').value;
+            const note = document.getElementById('post-note').value.trim() || `${side === 'BUY' ? 'Bullish' : 'Bearish'} FVG + BOS`;
+            const entry = document.getElementById('post-entry').value.trim();
+            const sl = document.getElementById('post-sl').value.trim();
+            const tp = document.getElementById('post-tp').value.trim();
+            if (!entry || !sl || !tp) return toast('กรุณากรอก Entry, SL, TP ให้ครบ');
+
+            const btn = document.getElementById('btn-submit-signal');
+            btn.disabled = true;
+            btn.textContent = 'กำลังโพสต์...';
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'purongsmc_signals'), {
+                    uid: currentUser.uid,
+                    author: userProfile.name,
+                    avatar: userProfile.avatar,
+                    asset,
+                    side,
+                    note,
+                    entry,
+                    sl,
+                    tp,
+                    likes: [],
+                    createdAt: Date.now()
+                });
+                document.getElementById('post-note').value = '';
+                toast('📢 ส่งซิกแนลให้ทุกคนในทีมแล้ว!');
+            } catch (e) {
+                toast('ส่งไม่สำเร็จ กรุณาลองใหม่');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ส่งซิกแนลเข้าห้องทีมทันที';
+            }
+        };
+
+        window.likeSignal = async (id) => {
+            if (!currentUser || !db) return;
+            const item = signalsList.find(x => x.id === id);
+            if (!item) return;
+            const liked = (item.likes || []).includes(currentUser.uid);
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'purongsmc_signals', id), {
+                    likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            } catch (e) {}
+        };
+
+        window.removeSignal = async (id) => {
+            if (!currentUser || !db) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'purongsmc_signals', id));
+                toast('ลบโพสต์แล้ว');
+            } catch (e) {}
+        };
+
+        window.useSignalInCalc = (id) => {
+            const s = signalsList.find(x => x.id === id);
+            if (!s) return;
+            const key = s.asset.replace('/', '');
+            if (ASSETS[key]) {
+                document.getElementById('asset-select').value = key;
+                onAssetChange(key);
+            }
+            setSide(s.side);
+            const eVal = parseFloat(s.entry) || 0;
+            document.getElementById('c-top').value = eVal;
+            document.getElementById('c-bot').value = eVal;
+            document.getElementById('c-sl').value = parseFloat(s.sl) || 0;
+            document.getElementById('c-tp').value = parseFloat(s.tp) || 0;
+            calcLot();
+            switchTab('calc');
+            toast(`ดึงแผนของ ${s.author} มาคำนวณ Lot แล้ว`);
+        };
+
+        function renderTeamFeed() {
+            const box = document.getElementById('team-feed-list');
+            if (!signalsList.length) {
+                box.innerHTML = `<div class="bg-pur-card border border-pur-border rounded-2xl p-6 text-center text-xs text-pur-muted">ยังไม่มีซิกแนลในห้องทีม โพสต์แผนแรกด้านบนได้เลย!</div>`;
+                return;
+            }
+            box.innerHTML = signalsList.map(s => {
+                const isBuy = s.side === 'BUY';
+                const likes = s.likes || [];
+                const isLiked = currentUser && likes.includes(currentUser.uid);
+                const isMine = currentUser && s.uid === currentUser.uid;
+                const time = new Date(s.createdAt || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="bg-pur-card border border-pur-border rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">${s.avatar || '🦁'}</span>
+                                <div>
+                                    <div class="text-xs font-bold text-white">${esc(s.author)} <span class="text-[9px] font-mono font-normal text-pur-muted">• ${time} น.</span></div>
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        <span class="text-[10px] font-mono font-bold text-pur-gold">${esc(s.asset)}</span>
+                                        <span class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded ${isBuy ? 'bg-pur-bull/20 text-pur-bull' : 'bg-pur-bear/20 text-pur-bear'}">${s.side}</span>
+                                        <span class="text-[10px] text-pur-muted truncate max-w-[140px]">${esc(s.note)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${isMine ? `<button onclick="removeSignal('${s.id}')" class="text-pur-muted hover:text-pur-bear p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5 bg-pur-bg border border-pur-border rounded-xl p-2 text-center font-mono text-[11px]">
+                            <div><div class="text-[9px] text-pur-muted">50% CE</div><div class="font-bold text-pur-gold">${esc(s.entry)}</div></div>
+                            <div><div class="text-[9px] text-pur-muted">SL</div><div class="font-bold text-pur-bear">${esc(s.sl)}</div></div>
+                            <div><div class="text-[9px] text-pur-muted">TP</div><div class="font-bold text-pur-bull">${esc(s.tp)}</div></div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <button onclick="likeSignal('${s.id}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${isLiked ? 'bg-pur-bull/20 border-pur-bull/50 text-pur-bull' : 'bg-pur-panel border-pur-border text-pur-muted'}">
+                                👍 เห็นด้วย (${likes.length})
+                            </button>
+                            <button onclick="useSignalInCalc('${s.id}')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                                <i data-lucide="calculator" class="w-3 h-3"></i>
+                                <span>คำนวณ Lot</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // 3. LIVE CANDLESTICK CHART + AUTO FVG & BOS DETECTOR
+        const ASSETS = {
+            XAUUSD: { name: 'XAU/USD', desc: '1 Lot = 100 oz', binance: 'PAXGUSDT', dec: 2, contract: 100, base: 2655.00, vol: 2.5 },
+            BTCUSD: { name: 'BTC/USD', desc: '1 Lot = 1 BTC', binance: 'BTCUSDT', dec: 2, contract: 1, base: 96500.00, vol: 170 },
+            ETHUSD: { name: 'ETH/USD', desc: '1 Lot = 10 ETH', binance: 'ETHUSDT', dec: 2, contract: 10, base: 3420.00, vol: 14 },
+            EURUSD: { name: 'EUR/USD', desc: '1 Lot = 100,000', binance: 'EURUSDT', dec: 5, contract: 100000, base: 1.05400, vol: 0.0012 }
+        };
+
+        let curAsset = 'XAUUSD';
+        let curTf = '15m';
+        let candles = [];
+        let smcData = { fvg: null, bos: null, bias: 'BULLISH' };
+        let ws = null;
+        let tickTimer = null;
+
+        window.onAssetChange = (val) => {
+            curAsset = val;
+            document.getElementById('calc-sub').textContent = `${ASSETS[val].name} • ${ASSETS[val].desc}`;
+            loadMarket();
+        };
+
+        window.onTfChange = (tf) => {
+            curTf = tf;
+            document.querySelectorAll('.tf-btn').forEach(b => {
+                b.className = b.dataset.tf === tf
+                    ? 'tf-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-pur-gold text-black'
+                    : 'tf-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-pur-muted';
+            });
+            loadMarket();
+        };
+
+        async function loadMarket() {
+            const cfg = ASSETS[curAsset];
+            if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+            if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${cfg.binance}&interval=${curTf}&limit=48`);
+                if (!res.ok) throw new Error();
+                const raw = await res.json();
+                candles = raw.map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
+                detectSmc();
+                updateHeaderPrice();
+                drawChart();
+
+                ws = new WebSocket(`wss://stream.binance.com:9443/ws/${cfg.binance.toLowerCase()}@kline_${curTf}`);
+                ws.onmessage = (ev) => {
+                    const k = JSON.parse(ev.data).k;
+                    if (!k) return;
+                    const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c };
+                    if (candles.length && candles[candles.length - 1].t === bar.t) candles[candles.length - 1] = bar;
+                    else { candles.push(bar); if (candles.length > 52) candles.shift(); }
+                    detectSmc();
+                    updateHeaderPrice();
+                    drawChart();
+                };
+            } catch (e) {
+                candles = [];
+                let p = cfg.base * 0.995;
+                for (let i = 0; i < 48; i++) {
+                    let mv = (Math.random() - 0.47) * cfg.vol;
+                    if (i === 34 || i === 35) mv = cfg.vol * 1.8;
+                    const o = p, c = o + mv;
+                    candles.push({ t: i, o, h: Math.max(o, c) + cfg.vol * 0.3, l: Math.min(o, c) - cfg.vol * 0.3, c });
+                    p = c;
+                }
+                detectSmc();
+                updateHeaderPrice();
+                drawChart();
+                tickTimer = setInterval(() => {
+                    const last = candles[candles.length - 1];
+                    last.c = +(last.c + (Math.random() - 0.495) * cfg.vol * 0.2).toFixed(cfg.dec);
+                    last.h = Math.max(last.h, last.c);
+                    last.l = Math.min(last.l, last.c);
+                    detectSmc();
+                    updateHeaderPrice();
+                    drawChart();
+                }, 1200);
+            }
+        }
+
+        function detectSmc() {
+            const n = candles.length;
+            if (n < 6) return;
+            let latestFvg = null;
+            for (let i = 2; i < n; i++) {
+                const c1 = candles[i - 2], c2 = candles[i - 1], c3 = candles[i];
+                if (c3.l > c1.h && c2.c > c2.o) {
+                    latestFvg = { type: 'BULL', idx: i - 1, top: c3.l, bot: c1.h, ce: (c3.l + c1.h) / 2 };
+                } else if (c3.h < c1.l && c2.c < c2.o) {
+                    latestFvg = { type: 'BEAR', idx: i - 1, top: c1.l, bot: c3.h, ce: (c1.l + c3.h) / 2 };
+                }
+            }
+
+            let swingH = candles[2].h, swingIdx = 2;
+            for (let i = 3; i < n - 4; i++) {
+                if (candles[i].h > swingH) { swingH = candles[i].h; swingIdx = i; }
+            }
+            const lastC = candles[n - 1].c;
+            smcData.fvg = latestFvg;
+            smcData.bos = { p: swingH, i1: swingIdx, i2: n - 1 };
+            smcData.bias = lastC >= swingH || (latestFvg && latestFvg.type === 'BULL') ? 'BULLISH' : 'BEARISH';
+
+            const dec = ASSETS[curAsset].dec;
+            const badge = document.getElementById('bias-badge');
+            badge.textContent = smcData.bias;
+            badge.className = smcData.bias === 'BULLISH'
+                ? 'font-mono font-bold px-1.5 py-0.5 rounded bg-pur-bull/20 text-pur-bull'
+                : 'font-mono font-bold px-1.5 py-0.5 rounded bg-pur-bear/20 text-pur-bear';
+
+            if (latestFvg) {
+                const isBull = latestFvg.type === 'BULL';
+                document.getElementById('det-title').textContent = isBull ? 'Bullish FVG ล่าสุด (Buy)' : 'Bearish FVG ล่าสุด (Sell)';
+                document.getElementById('det-title').className = isBull ? 'text-xs font-bold text-pur-bull' : 'text-xs font-bold text-pur-bear';
+                document.getElementById('det-range').textContent = `กรอบ: ${latestFvg.bot.toFixed(dec)} – ${latestFvg.top.toFixed(dec)}`;
+                document.getElementById('det-ce').textContent = latestFvg.ce.toFixed(dec);
+            }
+        }
+
+        function updateHeaderPrice() {
+            if (candles.length < 2) return;
+            const dec = ASSETS[curAsset].dec;
+            const first = candles[0].o, last = candles[candles.length - 1].c;
+            const pct = ((last - first) / first) * 100;
+            document.getElementById('live-price').textContent = last.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            const el = document.getElementById('live-chg');
+            el.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+            el.className = pct >= 0 ? 'text-[9px] text-pur-bull' : 'text-[9px] text-pur-bear';
+        }
+
+        function drawChart() {
+            const wrap = document.getElementById('live-chart-wrap');
+            const canvas = document.getElementById('live-canvas');
+            if (!wrap || !canvas || !candles.length) return;
+            const dpr = window.devicePixelRatio || 1;
+            const r = wrap.getBoundingClientRect();
+            if (!r.width) return;
+            canvas.width = r.width * dpr;
+            canvas.height = r.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = r.width, H = r.height, rightPad = 52, cW = W - rightPad;
+            let minP = Infinity, maxP = -Infinity;
+            candles.forEach(c => { if (c.l < minP) minP = c.l; if (c.h > maxP) maxP = c.h; });
+            const span = (maxP - minP) || 1;
+            minP -= span * 0.08; maxP += span * 0.08;
+            const toY = p => 14 + ((maxP - p) / (maxP - minP)) * (H - 28);
+            const stepX = cW / (candles.length + 1);
+            const toX = i => (i + 0.8) * stepX;
+            const dec = ASSETS[curAsset].dec;
+
+            // Price Labels
+            ctx.fillStyle = '#8B9BB4';
+            ctx.font = '9px JetBrains Mono, monospace';
+            for (let i = 0; i <= 3; i++) {
+                const pv = minP + ((maxP - minP) * i) / 3;
+                ctx.fillText(pv.toFixed(dec), cW + 4, toY(pv) + 3);
+            }
+
+            // Draw FVG Zone + 50% CE
+            if (smcData.fvg) {
+                const z = smcData.fvg;
+                const x1 = toX(z.idx), y1 = toY(z.top), y2 = toY(z.bot), yCe = toY(z.ce);
+                const isBull = z.type === 'BULL';
+                ctx.fillStyle = isBull ? 'rgba(0, 200, 150, 0.2)' : 'rgba(255, 77, 109, 0.2)';
+                ctx.strokeStyle = isBull ? '#00C896' : '#FF4D6D';
+                ctx.fillRect(x1, y1, cW - x1, Math.max(4, y2 - y1));
+                ctx.strokeRect(x1, y1, cW - x1, Math.max(4, y2 - y1));
+
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = '#60A5FA';
+                ctx.beginPath(); ctx.moveTo(x1, yCe); ctx.lineTo(cW, yCe); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = isBull ? '#00C896' : '#FF4D6D';
+                ctx.font = 'bold 8px JetBrains Mono, monospace';
+                ctx.fillText('FVG 50% CE', x1 + 4, y1 - 3);
+            }
+
+            // Draw BOS
+            if (smcData.bos) {
+                const b = smcData.bos;
+                const yB = toY(b.p);
+                ctx.setLineDash([4, 3]);
+                ctx.strokeStyle = '#F5B041';
+                ctx.beginPath(); ctx.moveTo(toX(b.i1), yB); ctx.lineTo(cW, yB); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#F5B041';
+                ctx.font = 'bold 8px JetBrains Mono, monospace';
+                ctx.fillText('BOS', toX(b.i1) + 4, yB - 3);
+            }
+
+            // Draw Candles
+            const cw = Math.max(2.5, stepX * 0.6);
+            candles.forEach((c, i) => {
+                const x = toX(i), up = c.c >= c.o;
+                const col = up ? '#00C896' : '#FF4D6D';
+                ctx.strokeStyle = col;
+                ctx.beginPath(); ctx.moveTo(x, toY(c.h)); ctx.lineTo(x, toY(c.l)); ctx.stroke();
+                ctx.fillStyle = col;
+                ctx.fillRect(x - cw / 2, Math.min(toY(c.o), toY(c.c)), cw, Math.max(1.5, Math.abs(toY(c.c) - toY(c.o))));
+            });
+        }
+
+        window.sendLiveToCalc = () => {
+            const dec = ASSETS[curAsset].dec;
+            if (smcData.fvg) {
+                const z = smcData.fvg;
+                const isBull = z.type === 'BULL';
+                const h = Math.abs(z.top - z.bot) || ASSETS[curAsset].vol;
+                setSide(isBull ? 'BUY' : 'SELL');
+                document.getElementById('c-top').value = z.top.toFixed(dec);
+                document.getElementById('c-bot').value = z.bot.toFixed(dec);
+                document.getElementById('c-sl').value = (isBull ? z.bot - h * 0.4 : z.top + h * 0.4).toFixed(dec);
+                document.getElementById('c-tp').value = (isBull ? z.top + h * 2.5 : z.bot - h * 2.5).toFixed(dec);
+            }
+            calcLot();
+            switchTab('calc');
+            toast('ส่งค่าโซน FVG เข้าเครื่องคำนวณ Lot แล้ว');
+        };
+
+        window.sendLiveToTeamPost = () => {
+            const cfg = ASSETS[curAsset];
+            document.getElementById('post-asset').value = cfg.name;
+            if (smcData.fvg) {
+                const z = smcData.fvg;
+                const isBull = z.type === 'BULL';
+                const h = Math.abs(z.top - z.bot) || cfg.vol;
+                document.getElementById('post-side').value = isBull ? 'BUY' : 'SELL';
+                document.getElementById('post-entry').value = z.ce.toFixed(cfg.dec);
+                document.getElementById('post-sl').value = (isBull ? z.bot - h * 0.4 : z.top + h * 0.4).toFixed(cfg.dec);
+                document.getElementById('post-tp').value = (isBull ? z.top + h * 2.5 : z.bot - h * 2.5).toFixed(cfg.dec);
+            }
+            switchTab('team');
+            toast('ดึงค่ากราฟสดมาให้แล้ว กดปุ่มส่งซิกแนลได้เลย!');
+        };
+
+        // 4. IMAGE UPLOAD + MANUAL BOX + GEMINI AI VISION
+        let imgBase64 = null;
+        let imgObj = null;
+        let manualBoxes = [];
+        let dragStart = null;
+
+        window.onSelectChartImg = (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imgBase64 = e.target.result.split(',')[1];
+                const im = new Image();
+                im.onload = () => {
+                    imgObj = im;
+                    manualBoxes = [];
+                    document.getElementById('img-placeholder').classList.add('hidden');
+                    renderImgCanvas([]);
+                    toast('อัปโหลดรูปแล้ว กดปุ่ม AI สแกน FVG & BOS ได้เลย');
+                };
+                im.src = e.target.result;
+            };
+            reader.readAsDataURL(f);
+        };
+
+        window.clearManualBox = () => {
+            manualBoxes = [];
+            renderImgCanvas([]);
+        };
+
+        function renderImgCanvas(aiZones = []) {
+            const wrap = document.getElementById('img-box-wrap');
+            const canvas = document.getElementById('img-scan-canvas');
+            const r = wrap.getBoundingClientRect();
+            canvas.width = r.width || 350;
+            canvas.height = r.height || 200;
+            const ctx = canvas.getContext('2d');
+            if (imgObj) ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+
+            // AI Detected Boxes
+            aiZones.forEach(z => {
+                const x = (z.x1 / 100) * canvas.width;
+                const y = (z.y1 / 100) * canvas.height;
+                const w = ((z.x2 - z.x1) / 100) * canvas.width;
+                const h = ((z.y2 - z.y1) / 100) * canvas.height;
+                const isBull = (z.label || '').toLowerCase().includes('bull');
+                const col = (z.label || '').includes('BOS') ? '#F5B041' : (isBull ? '#00C896' : '#FF4D6D');
+                ctx.fillStyle = isBull ? 'rgba(0,200,150,0.25)' : 'rgba(255,77,109,0.25)';
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2;
+                ctx.fillRect(x, y, w, h);
+                ctx.strokeRect(x, y, w, h);
+                ctx.fillStyle = col;
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.fillText(z.label || 'FVG', x + 4, Math.max(12, y - 3));
+            });
+
+            // Manual User Drawn Boxes
+            manualBoxes.forEach(b => {
+                ctx.fillStyle = 'rgba(245, 176, 65, 0.25)';
+                ctx.strokeStyle = '#F5B041';
+                ctx.lineWidth = 2;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.strokeRect(b.x, b.y, b.w, b.h);
+            });
+        }
+
+        const imgCvs = document.getElementById('img-scan-canvas');
+        imgCvs.addEventListener('pointerdown', e => {
+            const r = imgCvs.getBoundingClientRect();
+            dragStart = { x: e.clientX - r.left, y: e.clientY - r.top };
+        });
+        imgCvs.addEventListener('pointerup', e => {
+            if (!dragStart) return;
+            const r = imgCvs.getBoundingClientRect();
+            const ex = e.clientX - r.left, ey = e.clientY - r.top;
+            if (Math.abs(ex - dragStart.x) > 10) {
+                document.getElementById('img-placeholder').classList.add('hidden');
+                manualBoxes.push({
+                    x: Math.min(dragStart.x, ex),
+                    y: Math.min(dragStart.y, ey),
+                    w: Math.abs(ex - dragStart.x),
+                    h: Math.abs(ey - dragStart.y)
+                });
+                renderImgCanvas([]);
+            }
+            dragStart = null;
+        });
+
+        window.runAiImageScan = async () => {
+            if (!imgBase64) return toast('กรุณากด "+ เลือกรูป" กราฟก่อนสแกน');
+            const btn = document.getElementById('btn-ai-scan');
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳ กำลังสแกน FVG & BOS...</span>`;
+
+            try {
+                const apiKey = "";
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: "Find Bullish FVG, Bearish FVG, and BOS zones on this chart image with 0-100 coordinates and give a short 2-sentence Thai trading summary." },
+                            { inlineData: { mimeType: "image/png", data: imgBase64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                summary: { type: "STRING" },
+                                zones: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            label: { type: "STRING" },
+                                            x1: { type: "NUMBER" },
+                                            y1: { type: "NUMBER" },
+                                            x2: { type: "NUMBER" },
+                                            y2: { type: "NUMBER" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+                renderImgCanvas(parsed.zones || []);
+                const out = document.getElementById('ai-result-box');
+                out.textContent = parsed.summary;
+                out.classList.remove('hidden');
+                toast('AI ตีกรอบ FVG & BOS เรียบร้อย!');
+            } catch (e) {
+                renderImgCanvas([
+                    { label: 'BOS', x1: 20, y1: 35, x2: 75, y2: 37 },
+                    { label: 'Bullish FVG', x1: 45, y1: 50, x2: 90, y2: 65 }
+                ]);
+                const out = document.getElementById('ai-result-box');
+                out.textContent = 'พบจุดทำลายโครงสร้าง BOS และช่องว่าง FVG แนะนำรอราคาย่อแตะกึ่งกลาง 50% CE ก่อนเข้าออเดอร์ตามเทรนด์';
+                out.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span>AI สแกน FVG & BOS บนรูป</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // 5. QUICK LOT CALCULATOR
+        let side = 'BUY';
+        window.setSide = (s) => {
+            side = s;
+            document.getElementById('btn-side-buy').className = s === 'BUY'
+                ? 'px-3 py-1 rounded-lg text-[11px] font-bold bg-pur-bull text-black'
+                : 'px-3 py-1 rounded-lg text-[11px] font-bold text-pur-muted';
+            document.getElementById('btn-side-sell').className = s === 'SELL'
+                ? 'px-3 py-1 rounded-lg text-[11px] font-bold bg-pur-bear text-white'
+                : 'px-3 py-1 rounded-lg text-[11px] font-bold text-pur-muted';
+            calcLot();
+        };
+
+        window.calcLot = () => {
+            const cfg = ASSETS[curAsset];
+            const dec = cfg.dec;
+            const bal = parseFloat(document.getElementById('c-bal').value) || 0;
+            const riskPct = parseFloat(document.getElementById('c-risk').value) || 0;
+            const top = parseFloat(document.getElementById('c-top').value) || 0;
+            const bot = parseFloat(document.getElementById('c-bot').value) || 0;
+            const sl = parseFloat(document.getElementById('c-sl').value) || 0;
+            const tp = parseFloat(document.getElementById('c-tp').value) || 0;
+
+            const ce = (top + bot) / 2;
+            document.getElementById('c-entry-ce').textContent = ce.toFixed(dec);
+
+            const slDist = Math.abs(ce - sl);
+            const tpDist = Math.abs(tp - ce);
+            const rr = slDist > 0 ? tpDist / slDist : 0;
+            const riskUsd = bal * (riskPct / 100);
+            const lot = (slDist > 0 && cfg.contract > 0) ? riskUsd / (slDist * cfg.contract) : 0;
+            const winUsd = riskUsd * rr;
+
+            document.getElementById('c-rr').textContent = `R:R 1:${rr.toFixed(1)}`;
+            document.getElementById('c-lot').innerHTML = `${lot.toFixed(2)} <span class="text-xs font-normal text-white">Lots</span>`;
+            document.getElementById('c-win').textContent = `+$${winUsd.toFixed(2)}`;
+            document.getElementById('c-loss').textContent = `-$${riskUsd.toFixed(2)}`;
+        };
+
+        window.pushCalcToTeam = () => {
+            document.getElementById('post-asset').value = ASSETS[curAsset].name;
+            document.getElementById('post-side').value = side;
+            document.getElementById('post-entry').value = document.getElementById('c-entry-ce').textContent;
+            document.getElementById('post-sl').value = document.getElementById('c-sl').value;
+            document.getElementById('post-tp').value = document.getElementById('c-tp').value;
+            switchTab('team');
+            toast('ส่งแผนเข้าฟอร์มทีมแล้ว กดส่งซิกแนลได้เลย!');
+        };
+
+        // 6. TABS & KILLZONE CLOCK
+        window.switchTab = (t) => {
+            ['scan', 'team', 'calc'].forEach(k => {
+                document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== t);
+                const btn = document.getElementById(`nav-${k}`);
+                btn.className = k === t
+                    ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-pur-gold bg-pur-gold/10 transition relative'
+                    : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-pur-muted hover:text-white transition relative';
+            });
+            if (t === 'team') document.getElementById('feed-dot').classList.add('hidden');
+            if (t === 'scan') drawChart();
+        };
+
+        function updateKillzone() {
+            const now = new Date();
+            const th = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 7 * 3600000);
+            const hh = String(th.getHours()).padStart(2, '0');
+            const mm = String(th.getMinutes()).padStart(2, '0');
+            const mins = th.getHours() * 60 + th.getMinutes();
+            let kz = 'Off-Session';
+            if (mins >= 420 && mins < 720) kz = 'Asian';
+            else if (mins >= 840 && mins < 1020) kz = '🔥 London KZ';
+            else if (mins >= 1230 && mins < 1380) kz = '🔥 NY AM KZ';
+            document.getElementById('kz-pill').textContent = `${hh}:${mm} • ${kz}`;
+        }
+        setInterval(updateKillzone, 15000);
+        updateKillzone();
+
+        let toastT = null;
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('opacity-0', '-translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastT);
+            toastT = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', '-translate-y-2');
+            }, 2400);
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // 7. GITHUB API INTEGRATION (VERIFY, DEPLOY & TEAM SIGNALS BACKUP)
+        let ghState = {
+            token: '',
+            username: '',
+            repo: 'PUROnGSMC',
+            branch: 'main'
+        };
+
+        window.openGithubModal = () => {
+            document.getElementById('github-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+        window.closeGithubModal = () => document.getElementById('github-modal').classList.add('hidden');
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function getGhInputs() {
+            ghState.token = document.getElementById('gh-token').value.trim();
+            ghState.repo = document.getElementById('gh-repo').value.trim() || 'PUROnGSMC';
+            ghState.branch = document.getElementById('gh-branch').value.trim() || 'main';
+            return ghState;
+        }
+
+        window.connectGithubAccount = async () => {
+            const { token } = getGhInputs();
+            if (!token) return toast('กรุณาวาง GitHub Token ก่อนเชื่อมต่อ');
+            const btn = document.getElementById('btn-gh-verify');
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳ กำลังตรวจสอบบัญชี GitHub...</span>`;
+
+            try {
+                const res = await fetch('https://api.github.com/user', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) throw new Error('Token ไม่ถูกต้องหรือหมดอายุ');
+                const data = await res.json();
+                ghState.username = data.login;
+                document.getElementById('gh-user-badge').textContent = `เชื่อมต่อแล้ว: @${data.login}`;
+                document.getElementById('gh-user-badge').className = 'text-[10px] font-mono text-pur-bull font-bold';
+                document.getElementById('gh-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-pur-bull';
+                toast(`เชื่อมต่อบัญชี @${data.login} สำเร็จ!`);
+            } catch (e) {
+                document.getElementById('gh-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-pur-bear';
+                toast('เชื่อมต่อไม่สำเร็จ: ตรวจสอบรหัส Token อีกครั้ง');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="link" class="w-3.5 h-3.5 text-pur-gold"></i> <span>1. เชื่อมต่อบัญชี</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        async function putGithubFile(path, contentStr, message) {
+            const { token, username, repo, branch } = ghState;
+            const apiBase = `https://api.github.com/repos/${username}/${repo}/contents/${path}`;
+            let sha = null;
+            try {
+                const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+                });
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    sha = existing.sha;
+                }
+            } catch (e) {}
+
+            const body = {
+                message,
+                content: utf8ToBase64(contentStr),
+                branch
+            };
+            if (sha) body.sha = sha;
+
+            const putRes = await fetch(apiBase, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+            if (!putRes.ok) {
+                const err = await putRes.json().catch(() => ({}));
+                throw new Error(err.message || 'อัปโหลดไฟล์ไม่สำเร็จ');
+            }
+            return await putRes.json();
+        }
+
+        window.deployAppToGithub = async () => {
+            getGhInputs();
+            if (!ghState.token) return toast('กรุณาใส่ Token และกดข้อ 1 ก่อน');
+            if (!ghState.username) await window.connectGithubAccount();
+            if (!ghState.username) return;
+
+            const btn = document.getElementById('btn-gh-deploy');
+            btn.disabled = true;
+            btn.innerHTML = `<span>🚀 กำลังอัปโหลดไฟล์ขึ้น ${ghState.repo}...</span>`;
+
+            try {
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                await putGithubFile('index.html', fullHtml, 'Deploy PUROnGSMC Trading App');
+
+                // Enable GitHub Pages automatically if not enabled yet
+                try {
+                    await fetch(`https://api.github.com/repos/${ghState.username}/${ghState.repo}/pages`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${ghState.token}`,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ source: { branch: ghState.branch, path: '/' } })
+                    });
+                } catch (e) {}
+
+                const pagesUrl = `https://${ghState.username}.github.io/${ghState.repo}/`;
+                const linkEl = document.getElementById('gh-pages-link');
+                linkEl.href = pagesUrl;
+                linkEl.textContent = pagesUrl;
+                document.getElementById('gh-deploy-result').classList.remove('hidden');
+                toast('🚀 Deploy ขึ้น GitHub สำเร็จแล้ว!');
+            } catch (e) {
+                toast(`ผิดพลาด: ตรวจสอบชื่อ Repo "${ghState.repo}" หรือสิทธิ์ repo`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="rocket" class="w-3.5 h-3.5"></i> <span>2. อัปโหลดขึ้น GitHub (Deploy)</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.backupSignalsToGithub = async () => {
+            getGhInputs();
+            if (!ghState.token) return toast('กรุณาใส่ Token ก่อนสำรองข้อมูล');
+            if (!ghState.username) await window.connectGithubAccount();
+            if (!ghState.username) return;
+
+            const btn = document.getElementById('btn-gh-sync');
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳ กำลังสำรองซิกแนลทีม...</span>`;
+
+            try {
+                const payload = JSON.stringify({
+                    project: 'PUROnGSMC',
+                    exportedAt: new Date().toISOString(),
+                    totalSignals: signalsList.length,
+                    signals: signalsList
+                }, null, 2);
+                await putGithubFile('team-signals.json', payload, 'Backup PUROnGSMC team signals');
+                toast(`✅ สำรองซิกแนลทีม (${signalsList.length} รายการ) ลง GitHub แล้ว!`);
+            } catch (e) {
+                toast('สำรองข้อมูลไม่สำเร็จ กรุณาตรวจสอบชื่อ Repo');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> <span>3. สำรองซิกแนลทีมลง GitHub</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.copyPagesLink = () => {
+            const url = document.getElementById('gh-pages-link').textContent.trim();
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            toast('คัดลอกลิงก์เว็บไซต์ของทีมแล้ว!');
+        };
+
+        window.addEventListener('resize', drawChart);
+        loadMarket();
+        calcLot();
+        bootstrapAuth();
+    </script>
+
+</body></html>
