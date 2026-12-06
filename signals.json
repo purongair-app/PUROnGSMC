@@ -1,0 +1,32 @@
+{
+  "project": "PUROnGSMC",
+  "updatedAt": "2026-12-06T07:06:06.597Z",
+  "signals": [
+    {
+      "id": "sig_1",
+      "author": "Boss_XAU",
+      "avatar": "👑",
+      "asset": "XAU/USD",
+      "side": "BUY",
+      "note": "Bullish FVG 15m + London BOS",
+      "entry": "2654.50",
+      "sl": "2648.00",
+      "tp": "2674.00",
+      "likes": 4,
+      "time": "14:15"
+    },
+    {
+      "id": "sig_2",
+      "author": "Sniper_BTC",
+      "avatar": "⚡",
+      "asset": "BTC/USD",
+      "side": "SELL",
+      "note": "Bearish FVG 1H + Sweep High",
+      "entry": "96850.00",
+      "sl": "97400.00",
+      "tp": "95200.00",
+      "likes": 3,
+      "time": "13:40"
+    }
+  ]
+}
